@@ -3,21 +3,50 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>이미지 슬라이더</title>
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
+    <title>역사적 과학 발견</title>
     <style>
-        /* 'Pretendard' 폰트 import 및 사용 */
-        @import url('https://fastly.jsdelivr.net/gh/Project-Noonnu/noonfonts_2107@1.1/Pretendard-Regular.woff') format('woff');
+        /* 모든 스타일을 HTML 내부에 직접 포함 */
         body {
-            font-family: 'Pretendard-Regular', sans-serif;
+            font-family: sans-serif;
             background-image: url('https://upload.wikimedia.org/wikipedia/commons/thumb/6/6e/Solvay_conference_1927.jpg/960px-Solvay_conference_1927.jpg');
             background-repeat: no-repeat;
             background-size: cover;
             background-position: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 1rem;
+            box-sizing: border-box;
         }
-        
+
+        .main-container {
+            width: 100%;
+            max-width: 896px;
+            background-color: #ffffff;
+            border-radius: 16px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            padding: 2rem;
+        }
+
+        .main-title {
+            font-size: 1.875rem;
+            font-weight: 700;
+            text-align: center;
+            color: #1f2937;
+            margin-bottom: 1.5rem;
+        }
+
         /* 슬라이더 컨테이너 커스텀 스크롤바 */
+        .slider-container {
+            position: relative;
+            display: flex;
+            overflow-x: auto;
+            gap: 1rem;
+            padding: 1rem;
+            margin-left: -1rem;
+            margin-right: -1rem;
+        }
         .slider-container::-webkit-scrollbar {
             height: 8px;
         }
@@ -32,11 +61,80 @@
             border-radius: 10px;
         }
 
+        .slider-item {
+            position: relative;
+            flex-shrink: 0;
+            width: 16rem;
+            height: 16rem;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+            cursor: pointer;
+            transform: scale(1);
+            transition: transform 0.3s ease;
+        }
+        .slider-item:hover {
+            transform: scale(1.05);
+        }
+
+        .slider-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .title-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 0.5rem;
+            background-color: rgba(0, 0, 0, 0.5);
+            color: #ffffff;
+            text-align: center;
+            font-size: 0.875rem;
+            font-weight: 700;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            border-bottom-left-radius: 12px;
+            border-bottom-right-radius: 12px;
+        }
+
+        .navigation-buttons {
+            display: flex;
+            justify-content: center;
+            margin-top: 1.5rem;
+            gap: 1rem;
+        }
+        .navigation-buttons button {
+            background-color: #e5e7eb;
+            color: #1f2937;
+            font-weight: 700;
+            padding: 0.5rem 1rem;
+            border-radius: 9999px;
+            transition: background-color 200ms ease;
+        }
+        .navigation-buttons button:hover {
+            background-color: #d1d5db;
+        }
+
         /* 팝업 오버레이 애니메이션 */
         .popup-overlay {
             visibility: hidden;
             opacity: 0;
             transition: opacity 0.3s ease, visibility 0.3s ease;
+            position: fixed;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            left: 0;
+            background-color: rgba(0, 0, 0, 0.75);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            z-index: 50;
         }
 
         .popup-overlay.active {
@@ -48,165 +146,207 @@
         .popup-container {
             transform: scale(0.9);
             transition: transform 0.3s ease;
+            background-color: #ffffff;
+            border-radius: 16px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            overflow: hidden;
+            max-width: 768px;
+            width: 100%;
+            max-height: 90vh;
+            display: flex;
+            flex-direction: column;
         }
 
         .popup-overlay.active .popup-container {
             transform: scale(1);
+        }
+        
+        .popup-content {
+            flex-grow: 1;
+            overflow-y: auto;
+            padding: 1.5rem;
+        }
+        
+        .popup-image-container {
+            width: 100%;
+            height: auto;
+            display: block;
+            object-fit: cover;
+            border-top-left-radius: 16px;
+            border-top-right-radius: 16px;
+        }
+
+        .popup-text-content {
+            padding: 1.5rem;
+        }
+        .popup-text-content h2 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #1f2937;
+            margin-bottom: 0.5rem;
+        }
+        .popup-text-content p {
+            color: #4b5563;
+            font-size: 1rem;
+            line-height: 1.625;
         }
     </style>
 </head>
 <body class="flex items-center justify-center min-h-screen p-4">
 
     <!-- 메인 컨테이너 -->
-    <div class="w-full max-w-4xl bg-white rounded-2xl shadow-xl p-8">
-        <h1 class="text-3xl font-bold text-center text-gray-800 mb-6">🥇1위~20위</h1>
+    <div class="main-container">
+        <h1 class="main-title">🥈21위~40위</h1>
 
         <!-- 슬라이더 컨테이너 -->
-        <div id="slider-container" class="relative flex overflow-x-auto gap-4 p-4 -mx-4 slider-container">
+        <div id="slider-container" class="slider-container">
             <!-- 이미지 아이템들 (JavaScript에 의해 동적으로 추가될 예정) -->
         </div>
 
         <!-- 슬라이더 탐색 버튼 -->
-        <div class="flex justify-center mt-6 space-x-4">
-            <button id="prevBtn" class="bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold py-2 px-4 rounded-full transition-colors duration-200">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+        <div class="navigation-buttons">
+            <button id="prevBtn">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="15 18 9 12 15 6"></polyline>
                 </svg>
             </button>
-            <button id="nextBtn" class="bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold py-2 px-4 rounded-full transition-colors duration-200">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+            <button id="nextBtn">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="9 18 15 12 9 6"></polyline>
                 </svg>
             </button>
         </div>
     </div>
 
     <!-- 팝업 오버레이 -->
-    <div id="popup-overlay" class="popup-overlay fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center p-4 z-50">
+    <div id="popup-overlay" class="popup-overlay">
         <!-- 팝업 컨테이너 -->
-        <div class="popup-container bg-white rounded-2xl shadow-2xl overflow-hidden max-w-3xl w-full max-h-[90vh] flex flex-col">
+        <div class="popup-container">
             <!-- 닫기 버튼 -->
-            <div class="flex justify-end p-4">
-                <button id="close-popup" class="text-gray-400 hover:text-gray-600 transition-colors duration-200">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+            <div style="display: flex; justify-content: flex-end; padding: 1rem;">
+                <button id="close-popup" style="color: #9ca3af; transition: color 200ms ease; border: none; background: none;">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
                     </svg>
                 </button>
             </div>
             <!-- 팝업 이미지 및 설명 컨테이너 -->
-            <div class="flex-grow overflow-y-auto">
-                <img id="popup-image" src="" alt="확대 이미지" class="w-full h-auto object-cover rounded-t-lg">
-                <div class="p-6">
-                    <h2 id="popup-title" class="text-2xl font-bold text-gray-800 mb-2"></h2>
-                    <p id="popup-description" class="text-gray-600 text-base leading-relaxed"></p>
+            <div class="popup-content">
+                <!-- 이미지와 텍스트를 담을 새로운 컨테이너 -->
+                <div style="display: flex; flex-direction: column; overflow-y: auto;">
+                    <img id="popup-image" src="" alt="확대 이미지" class="popup-image-container">
+                    <div class="popup-text-content">
+                        <h2 id="popup-title"></h2>
+                        <p id="popup-description"></p>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
 
     <script>
-        // 이미지 데이터 배열 (오류가 발생했던 이미지 URL을 안정적인 링크로 교체했습니다.)
+        // 이미지 데이터 배열
         const images = [
-
             {
-                url: 'https://upload.wikimedia.org/wikipedia/commons/f/f9/The_original_1920_English_publication_of_the_paper..jpg',
-                title: '1위 알베르트 아인슈타인의 특수 상대성 이론(1905)',
-                description: '빛의 속도는 누구에게나 같습니다. 하지만 움직이는 속도에 따라 시간과 길이가 다르게 보일 수 있다는 것을 알려준 이론입니다. 이 발견은 현대 물리학의 기초가 되었습니다.<br>사진 출처:https://en.wikipedia.org/wiki/Relativity:_The_Special_and_the_General_Theory'
+                url: 'https://coimages.sciencemuseumgroup.org.uk/671/949/medium_smg00008756.jpg',
+                title: '21위 존 돌턴의 원자 공식 그림(1803)',
+                description: '모든 물질은 더 이상 쪼갤 수 없는 원자로 이루어져 있다는 존 돌턴의 발표는 현대 화학과 원자 이론의 기초가 되었습니다. <br>사진 출처: Science Museum Group. Reproduction of drawing of atomic formulae by John Dalton. 1925-421/2 Science Museum Group Collection Online. Accessed 12 August 2025.'
             },
             {
-                url: 'https://postfiles.pstatic.net/MjAyNTA4MjJfMjM1/MDAxNzU1ODI5ODczNzQy.eaWY6q66eyo5QB65TVtjTzHijFiZwHCl73ymMkekE44g.Tf2A1WGw0XIvMWz0k05fnqY3Yz3R9rAuQ5I6uYOaxIIg.PNG/2._%EB%89%B4%ED%84%B4_%EB%A7%8C%EC%9C%A0%EC%9D%B8%EB%A0%A5%EB%B2%95%EC%B9%99.png?type=w3840', 
-                title: '2위 아이작 뉴턴의 만유인력의 법칙(1687)',
-                description: '뉴턴은 모든 물체가 서로 끌어당기는 힘, "만유인력"을 설명했습니다. 이 법칙 덕분에 떨어지는 사과부터 달과 지구의 움직임까지 이해할 수 있게 되었습니다. <br>사진 출처:생성형 AI Gemini 2.0 사용'
+                url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/9/91/Schrodingers_cat.svg/960px-Schrodingers_cat.svg.png?20100731224420', 
+                title: '22위 슈뢰딩거의 고양이(1926)',
+                description: '슈뢰딩거는 전자 같은 미세 입자의 상태를 파동함수로 설명하는 슈뢰딩거 방정식을 제시했습니다. 이 방정식을 설명하기 위해 그 유명한 슈뢰딩거의 고양이가 탄생했습니다.  <br>사진 출처: 위키미디어,  By Dhatfield - 자작, CC BY-SA 3.0'
             },
             {
-                url: 'https://cdn.topclass.chosun.com/news/photo/201903/10114_26646_4348.jpg',
-                title: '3위 니콜라우스 코페르니쿠스의 지동설(1543)',
-                description: '코페르니쿠스는 지구가 우주의 중심이 아니라 태양이 중심이라고 주장했습니다. 지구와 행성들이 태양 주위를 돈다는 사실을 처음으로 제대로 설명했습니다.<br>사진 출처: https://blogs.slv.vic.gov.au/arts/books-that-changed-the-world/'
+                url: 'https://www.pnas.org/cms/10.1073/pnas.0505778102/asset/ac6a86d2-5156-453a-9a96-5f59b52dbeee/assets/graphic/zpq0340592760001.jpeg',
+                title: '23위 닐스 보어의 원자 모형(1913)',
+                description: '특정 궤도에서만 전자를 도는 원자 모형을 닐스 보어의 연구는, 원자 구조 이해에 대한 중요한 전환점이 되었습니다. <br>사진 출처: Bohr Collected Works (1981) (North–Holland, Amsterdam), Vol. 2, p. 153.'
             },
             {
-                url: 'https://ichef.bbci.co.uk/images/ic/976xn/p02kqy1g.jpg',
-                title: '4위 찰스 다윈의 진화론(1959)',
-                description: '다윈은 모든 생물이 오랜 시간에 걸쳐 조금씩 변해왔다는 사실을 밝혔습니다. 더 잘 살아남은 개체가 번식한다는 과정을 "자연선택"이라고 불렀습니다. <br>사진 출처: https://www.bbc.co.uk/teach/articles/z7rvxyc'
+                url: 'https://upload.wikimedia.org/wikipedia/ko/7/73/%EC%82%AC%EC%A7%84_51.jpg?20151015110452',
+                title: '24위 DNA X선 회절 이미지(1952)',
+                description: '로잘린드 프랭클린 박사가 쵤영한 X선 회절 사진은, 1953년 제임스 왓슨과 프랜시스 크릭이 DNA의 이중 나선 구조를 밝히는데 결정적인 역할을 했습니다. <br>사진 출처: Nature'
             },
             {
-                url: 'https://img1.yna.co.kr/etc/inner/KR/2022/04/01/AKR20220401057400009_01_i_P4.jpg',
-                title: '5위 인간 게놈 프로젝트(2003 완료)',
-                description: '과학자들은 사람의 DNA 약 30억 개 정보를 모두 해독했습니다. 이 연구는 질병을 이해하고 치료하는 데 큰 도움이 되었습니다.<br>사진 출처: 연합뉴스'
+                url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/6e/Solvay_conference_1927.jpg/960px-Solvay_conference_1927.jpg',
+                title: '25위 불확정성의 원리와 5차 솔베이 회의(1927)',
+                description: '입자의 위치와 운동량을 동시에 정확히 알 수 없다는 베르너 하이젠베르크의 불확정성의 원리는 양자역학의 개념을 확립하였습니다. 이로인해, 인류 역사상 다시는 없을 정모라고 불리는 솔베이 5차 회의가 이루어졌습니다. <br>사진 출처: 위키미디어, 퍼블릭 도메인'
             },
             {
-                url: 'https://i.guim.co.uk/img/media/5f812d74e5e4cbca0d17b634fc59fadf330d1a72/0_0_4320_2592/master/4320.jpg?width=620&dpr=1&s=none&crop=none',
-                title: '6위 제임스 클러크 맥스웰의 방정식(1864)',
-                description: '맥스웰은 전기와 자기를 하나로 묶는 네 개의 방정식을 만들었습니다. 덕분에 빛이 전자기파라는 사실을 알게 되었습니다. <br>사진 출처: The Guardian'
+                url: 'https://upload.wikimedia.org/wikipedia/commons/4/4e/Aristotle_Physica_page_1.png',
+                title: '26위 아리스토텔레스의 자연 철학(기원전 4세기)',
+                description: '아리스토텔레스가 체계화한 자연철학은 고대 과학과 철학의 기초가 되었습니다. 그의 물질, 운동 그리고 생명에 대한 논의는 서양 사상의 근간이 되었습니다. <br>사진 출처: 위키미디어, 퍼블릭 도메인'
             },
             {
-                url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/43/Pierre_Curie_%281859-1906%29_en_Marie_Curie_%281867-1934%29_in_hun_laboratorium_in_de_Hogeschool_voor%2C_SFA001020723.jpg/640px-Pierre_Curie_%281859-1906%29_en_Marie_Curie_%281867-1934%29_in_hun_laboratorium_in_de_Hogeschool_voor%2C_SFA001020723.jpg',
-                title: '7위 마리 퀴리의 방사성 연구(1898~1903)',
-                description: '퀴리는 새로운 방사성 원소인 폴로늄과 라듐을 발견했습니다. 이 연구는 방사선 치료와 현대 과학 발전에 큰 영향을 주었습니다. <br>사진 출처: 위키미디어, 퍼블릭 도메인'
+                url: 'https://image.dongascience.com/Photo/2020/04/0c36915b1c1c40becab29aea9d10d69d.png',
+                title: '27위 결찰사 실험과 혈액 순환(1628)',
+                description: '윌리엄 하비는 결찰사 실험을 통해 심장이 혈액을 전심에 순환 시킨다는 이론을 체계적으로 증명했습니다. <br>사진 출처: 위키미디어, 퍼블릭 도메인'
             },
             {
-                url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/b/bf/Synthetic_Production_of_Penicillin_TR1468.jpg/800px-Synthetic_Production_of_Penicillin_TR1468.jpg',
-                title: '8위 알렉산더 플레밍의 페니실린 발견(1928)',
-                description: '플레밍은 곰팡이에서 최초의 항생제 "페니실린"을 발견했습니다. 이 덕분에 많은 사람들의 생명을 구할 수 있었습니다. <br>사진 출처: 위키미디어, 퍼블릭 도메인, By Official photographer - http://media.iwm.org.uk/iwm/mediaLib//32/media-32192/large.jpg This photograph TR 1468 comes from the collections of the Imperial War Museums.'
+                url: 'https://www.dnaftb.org/images/3/Mendelnotes.jpg',
+                title: '28위 멘델의 유전법칙 연구 노트(1865)',
+                description: '그레고어 멘델은 완두콩 실험을 통해 유전학의 기본 법칙인 분리의 법칙과 독립의 법칙을 발견했습니다. 이는 현대 유전학의 시초가 되었습니다. <br>사진 출처: Cold Spring Harbor Laboratory, DNA Learning Center'
             },
             {
-                url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/9/95/Nernst%2C_Einstein%2C_Planck%2C_Millikan%2C_Laue_in_1931.jpg/500px-Nernst%2C_Einstein%2C_Planck%2C_Millikan%2C_Laue_in_1931.jpg',
-                title: '9위 막스 플랑크의 양자론(1900)',
-                description: '플랑크는 에너지가 잘게 나누어진 단위(양자)로 움직인다고 설명했습니다. 이 이론은 고전 물리학으로 설명할 수 없던 현상을 해결했습니다. <br>사진 출처: 위키피디아, 퍼블릭 도메인 / 왼쪽에서 오른쪽으로: 네른스트, 아인슈타인, 플랑크, 로버트 밀리컨, 폰 라우에; 폰 라우에가 초대한 만찬에서, 베를린 1931년 11월 11일'
+                url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d5/Acta_Eruditorum_-_XVIII_zoologia%2C_1682_%E2%80%93_BEIC_13349171.jpg/800px-Acta_Eruditorum_-_XVIII_zoologia%2C_1682_%E2%80%93_BEIC_13349171.jpg',
+                title: '29위 레이우엔훅의 현미경과 미생물 관찰(1670s)',
+                description: '레이우엔훅은 그가 직접 설계한 현미경을 가지고 미생물을 관찰하였습니다. 그는 현미경을 사용해 최초로 근섬유, 박테리아, 적혈구 등을 관찰하기도 했습니다. <br>사진 출처: 위키미디어, 퍼블릭 도메인'
             },
             {
-                url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d2/Sistema_CRISPR-Cas9.png/960px-Sistema_CRISPR-Cas9.png?20230509152658',
-                title: '10위 유전자 편집 기술 (CRISP-Cas9, 2012)',
-                description: '과학자들은 CRISPR-Cas9 단백질을 발견하여 원하는 DNA를 정확히 자르고 수정할 수 있게 되었습니다. 이 기술은 유전병 치료와 생명과학 발전에 큰 변화를 주었습니다. <br>사진 출처: 위키미디어, By Laura Parra Villar- Reproducción Asistida ORG'
+                url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/cb/Little_Boy_bomb.jpg/1280px-Little_Boy_bomb.jpg',
+                title: '30위 원자폭탄 리틀 보이(1945)',
+                description: '로버트 오펜하이머는 1945년 최초로 원자 폭탄을 개발했습니다. 원자폭탄은 핵무기를 통한 강력한 억제력을 보여주었으며 세계 2차 대전을 종식하는 역할을 했습니다.<br>사진 출처: 위키미디어, 퍼블릭 도메인'
             },
             {
-                url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d1/WWW-LetShare.svg/250px-WWW-LetShare.svg.png',
-                title: '11위 월드 와이드 웹 발명(1989)',
-                description: '팀 버너스-리는 인터넷에서 정보를 쉽게 찾고 연결할 수 있는 월드 와이드 웹을 발명했습니다. 이 발명은 전 세계 사람들이 인터넷으로 소통하는 방식을 바꾸었습니다. <br>사진 출처: 위키미디어, By Fakefunk , CC BY-SA 4.0'
+                url: 'https://upload.wikimedia.org/wikipedia/commons/7/7a/Wartime_picture_of_a_Bletchley_Park_Bombe.jpg',
+                title: '31위 엘런 튜링과 튜링 기계(1936)',
+                description: '세계 2차 세계대전중 독일군의 암호를 풀기 위해 제안된 튜링기계는 현대 컴퓨터 과학의 이론적 토대가 되었습니다. <br>사진 출처: 위키미디어, 퍼블릭 도메인'
             },
             {
-                url: 'https://www.bizhankook.com/upload/bk/article/202109/thumb/22580-53733-sampleM.jpg',
-                title: '12위 갈릴레오 갈릴레의의 관측 천문학(1609~1610)',
-                description: '갈릴레이는 망원경으로 천체를 관찰했습니다. 그는 목성의 위성과 금성의 위상 변화를 발견하여 지동설을 뒷받침했습니다. <br>사진 출처: 위키미디어, 퍼블릭 도메인'
+                url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d3/Oppenheimer_%26_Neumann.jpg/640px-Oppenheimer_%26_Neumann.jpg',
+                title: '32위 존 폰 노이만의 컴퓨터 아키텍처(1945)',
+                description: '존 폰 노이만은 1945년 프로그램과 데이터를 같은 메모리에 저장하는 폰 노이만 구조를 제안해 현대 컴퓨터 설계의 기본 틀을 확립했습니다. <br>사진 출처: 위키 미디어, 퍼블릭 도메인'
             },
             {
-                url: 'https://nypost.com/wp-content/uploads/sites/2/2023/01/01fappleart2.C.jpg?resize=1024,991&quality=75&strip=all',
-                title: '13위 아이폰 발표(2007)',
-                description: '스티브 잡스는 2007년 아이폰을 발표했습니다. 아이폰은 스마트폰 시대를 열어 개인 통신과 생활 방식을 바꾸었습니다. <br>사진 출처: 위키미디어, By New York Post'
+                url: 'https://science.nasa.gov/wp-content/uploads/2023/04/default_1-jpg.webp',
+                title: '33위 허블의 우주 팽창 발견(1915)',
+                description: '허블은 1929년 성운을 관측하면서 먼 은하들이 우리로부터 빠르게 멀어지고 있음을 관측하여 우주가 팽창한다는 사실을 발견 했습니다. 우주 팽창은 빅뱅 이론의 근간이 되었습니다. <br>사진 출처: NASA'
             },
             {
-                url: 'https://upload.wikimedia.org/wikipedia/commons/8/8d/Trait%C3%A9_%C3%A9l%C3%A9mentaire_de_chimie_-_Lavoisier_-_Tom._I_Pl._IV_Fig._1.jpg',
-                title: '14위 앙투안 라부아지에의 근대 화학(1789)',
-                description: '라부아지에는 질량 보존의 법칙과 원소 개념을 설명했습니다. 그의 연구는 현대 화학의 뿌리가 되었습니다. <br>사진 출처: 위키미디어, 퍼블릭 도메인'
+                url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/b/be/Sputnik_asm.jpg/250px-Sputnik_asm.jpg',
+                title: '34위 스푸트니크 1호(1957)',
+                description: '소련은 1957년 인공위성 스푸트니크 1호를 세계 최초로 발사했습니다. 스푸트니크 1호는 우주 경쟁 시대를 열고, 인류 우주 탐사의 시작이 되었습니다. <br>사진 출처: 위키미디어, 퍼블릭 도메'
             },
             {
-                url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/8/89/Colour_18-col_PT_with_labels.png/960px-Colour_18-col_PT_with_labels.png?20240821140756',
-                title: '15위 멘델레예프의 주기율표(1869)',
-                description: '멘델레예프는 원소를 성질에 따라 배열한 주기율표를 만들었습니다. 이 표는 아직 발견되지 않은 원소의 성질까지 예측할 수 있게 했습니다. <br>사진 출처: 위키미디어, By Sandbh - 자작, CC BY-SA 4.0'
+                url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c6/Thesaurus_opticus_Titelblatt.jpg/800px-Thesaurus_opticus_Titelblatt.jpg',
+                title: '35위 이븐 알아이삼의 광학의 서(1000년경, 1572년 프리드리히 리스너 번역)',
+                description: '빛의 성질과 눈의 구조를 과학적으로 연구하여 광학(빛에 대한 학문)의 기초를 세웠습니다. 그의 연구에서는 빛의 직진, 반사, 굴절 현상이 정확히 설명되어 있습니다. <br>사진 출처: 위키미디어, 퍼블릭 도메인'
             },
             {
-                url: 'https://pds.joongang.co.kr/news/component/htmlphoto_mmdata/201507/04/htm_201507041741220102011.jpg',
-                title: '16위 루이 파스퇴르의 광견병 백신(1885)',
-                description: '파스퇴르는 광견병 백신을 만들어 예방 의학의 기초를 세웠습니다. 이 발견은 감염병 치료와 예방에 큰 전환점이 되었습니다. <br>사진 출처: 중앙 일보'
+                url: 'https://cdn.weekly.chosun.com/news/photo/201905/14383_3.jpg',
+                title: '36위 레오나르도 다 빈치의 스케치(15~16세기)',
+                description: '레오나르도 다 빈치의 스케치들은 자연과 기계를 자세하게 표현했습니다. 그의 작업은 과학적 사고와 발명의 기초가 되었으며 르네상스 과학 발전에 큰 영향을 미쳤습니다. <br>사진 출처: 뉴시'
             },
             {
-                url: 'https://upload.wikimedia.org/wikipedia/commons/4/48/Boyle%27s_law_final.gif',
-                title: '17위 로버트 보일의 기체 법칙(1662)',
-                description: '보일은 기체의 부피가 압력에 반비례한다는 사실을 발견했습니다. 이 법칙은 기체의 성질을 과학적으로 이해하는 기초가 되었습니다. <br>사진 출처: 위키미디어, 퍼블릭 도메인'
+                url: 'https://eventhorizontelescope.org/sites/g/files/omnuum3116/files/eht/files/m87_lo_april11_polarimetric_average_image_ml_deband-cc-8bit-srgb.jpg',
+                title: '37위 최초의 블랙홀 이미지(2019)과 호킹 복사(1974)',
+                description: '2019년 최초의 블랙홀 이미지를 ETH에서 발표했습니다. 스티븐 호킹은 블랙홀이 에너지를 방출하기도 한다는 사실(호킹 복사)을 수학적으로 증명하여 우주의 기원과 블랙홀에 대한 연구에 큰 영향을 미쳤습니다. <br>사진 출처: EHT Collaboration; ALMA (ESO/NAOJ/NRAO), Goddi et al.; VLBA (NRAO), Kravchenko et al.; J.C. Algaba, I. Martí-Vidal'
             },
             {
-                url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/74/JKepler.jpg/800px-JKepler.jpg',
-                title: '18위 요하네스 케플러의 행성 운동 법칙(1864)',
-                description: '케플러는 행성이 태양 주위를 타원 궤도로 돌며 속도가 변한다는 세 가지 법칙을 발표했습니다. 이 발견은 천문학의 정확도를 높이고, 인공위성 운동에도 적용되었습니다. <br>사진 출처: 위키미디어, 퍼블릭 도메인'
+                url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/37/De_Magnete_Title_Page_1628_edition.jpg/250px-De_Magnete_Title_Page_1628_edition.jpg',
+                title: '38위 자석에 관하여(1600)',
+                description: '윌리엄 길버트는 1600년 자철석을 이용한 실험을 통해 지구가 거대한 자석임을 밝혔습니다. 이를 통해 나침반이 작동하는 원리와 자기장의 개념을 과학적으로 설명했습니다. <br>사진 출처: 위키미디어, 퍼블릭 도메인'
             },
             {
-                url: 'https://upload.wikimedia.org/wikipedia/commons/1/1c/Induction_experiment.png',
-                title: '19위 마이클 패러데이의 전자기 유도 현상(1831)',
-                description: '패러데이는 자기장이 변할 때 전기가 생긴다는 사실을 발견했습니다. 이 원리는 발전기와 변압기의 기초가 되었습니다.  <br>사진 출처:  위키미디어, 퍼블릭 도메인'
+                url: 'https://library.cmu.edu/sites/default/files/inline-images/Huygens-Treatise-on-Light-1.png',
+                title: '39위 하위 헌스의 빛의 파동이론(1678)',
+                description: '하위 헌스는 빛이 입자가 아니라 파동처럼 퍼진다고 주장했습니다. 그의 주장은 반사와 굴절등 빛의 성질을 설명하였으며, 이후 광학과 파동 이론 발전에 큰 영향을 주었습니다. <br>사진 출처: 위키미디어, 퍼블릭 도메인'
             },
             {
-                url: 'https://cds.cern.ch/record/628469/files/9710002_10.jpeg?subformat=icon-640',
-                title: '20위 힉스 보손 발견(2012)',
-                description: '힉스 보손은 입자에 질량을 주는 힉스 장을 증명하는 입자입니다. 2012년 대형 강입자 충돌기에서 발견되어 현대 물리학의 중요한 이론을 확인했습니다. <br>사진 출처: https://cds.cern.ch/record/628469'
+                url: 'https://bibulyon.hypotheses.org/files/2024/09/2024_SCI_Ampere_02-768x1197.jpg',
+                title: '40위 앙드레 마리 앙페르의 전기역학(1820s)',
+                description: '앙드레 마리 앙페르는 전류가 자기장을 만들고, 전류 사이에 힘이 작용한다는 잔자기 상호작용을 발견했습니다. 그의 연구는 전자기학의 기초가 되었습니다. 우리가 사용하는 전류의 단위인 암페어(A)도 앙페르의 이름에서 따왔습니다. <br>사진 출처: 위키미디어, 퍼블릭 도메인'
             }
         ];
 
@@ -224,19 +364,16 @@
         function createSliderItems() {
             images.forEach(image => {
                 const imgContainer = document.createElement('div');
-                // 반응형 클래스로 변경: 화면 너비에 따라 크기 조절
-                imgContainer.className = 'flex-shrink-0 w-64 h-64 rounded-xl overflow-hidden shadow-md cursor-pointer transform transition-transform duration-300 hover:scale-105';
+                imgContainer.className = 'slider-item';
                 imgContainer.onclick = () => openPopup(image);
 
                 const img = document.createElement('img');
                 img.src = image.url;
                 img.alt = image.title;
-                img.className = 'w-full h-full object-cover';
                 imgContainer.appendChild(img);
                 
-                // 사진 위에 제목을 표시하는 요소 추가
                 const titleOverlay = document.createElement('div');
-                titleOverlay.className = 'absolute bottom-0 left-0 right-0 p-2 bg-black bg-opacity-50 text-white text-center text-sm font-bold truncate rounded-b-xl';
+                titleOverlay.className = 'title-overlay';
                 titleOverlay.textContent = image.title;
                 imgContainer.appendChild(titleOverlay);
                 
@@ -260,7 +397,7 @@
 
         // 슬라이더 스크롤 함수
         function scrollSlider(direction) {
-            const scrollAmount = 300; // 스크롤할 거리 (px)
+            const scrollAmount = 300;
             const currentScroll = sliderContainer.scrollLeft;
 
             if (direction === 'next') {
@@ -293,4 +430,3 @@
     </script>
 </body>
 </html>
-
